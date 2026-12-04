@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION="0.0.1.0"
+VERSION="0.0.2.0"
 PLUGIN_NAME="StaticAssets"
 PROJECT_DIR="Jellyfin.Plugin.StaticAssets"
 CSPROJ_FILE="${PROJECT_DIR}/Jellyfin.Plugin.StaticAssets.csproj"
@@ -70,7 +70,7 @@ mkdir -p "dist/${PLUGIN_NAME}_${VERSION}"
 
 # Copy the required files
 section "Copying files..."
-cp "$PROJECT_DIR/bin/Release/net8.0/Jellyfin.Plugin.StaticAssets.dll" "dist/${PLUGIN_NAME}_${VERSION}/Jellyfin.Plugin.StaticAssets.dll" || { error "Failed to copy DLL"; exit 1; }
+cp "$PROJECT_DIR/bin/Release/net10.0/Jellyfin.Plugin.StaticAssets.dll" "dist/${PLUGIN_NAME}_${VERSION}/Jellyfin.Plugin.StaticAssets.dll" || { error "Failed to copy DLL"; exit 1; }
 cp "$PROJECT_DIR/meta.json" "dist/${PLUGIN_NAME}_${VERSION}/meta.json" || { error "Failed to copy meta.json"; exit 1; }
 
 # Print DLL info for verification
