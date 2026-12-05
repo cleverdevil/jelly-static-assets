@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/cleverdevil/jelly-static-assets/main/logo.jpg",
     "versions": [
       {
+        "version": "0.0.2.1",
+        "changelog": "Plugin page works behind a base URL (e.g. /jellyfin) and uploads work on Jellyfin 12 (it no longer accepts the legacy X-Emby-Token header); Copy Link gives a full URL.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/cleverdevil/jelly-static-assets/releases/download/v0.0.2.1/jellyfin-plugin-staticassets_0.0.2.1.zip",
+        "checksum": "13b633d903e66d9d44b88b70f4334a72",
+        "timestamp": "2026-12-05T21:14:54Z"
+      },
+      {
         "version": "0.0.2.0",
         "changelog": "Built for Jellyfin 12 (.NET 10). Jellyfin 10.x servers keep 0.0.1.0.",
         "targetAbi": "12.0.0.0",
