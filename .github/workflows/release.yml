@@ -9,7 +9,7 @@ on:
       version:
         description: 'Version to release'
         required: true
-        default: '0.0.1.0'
+        default: '0.0.2.0'
 
 jobs:
   build:
@@ -24,7 +24,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v3
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
           
       - name: Restore dependencies
         run: dotnet restore
@@ -43,9 +43,11 @@ jobs:
         
       - name: Create plugin package
         run: |
-          mkdir -p dist
-          cd Jellyfin.Plugin.StaticAssets/bin/Release/net8.0
-          zip -r ../../../../dist/jellyfin-plugin-staticassets_${{ steps.get_version.outputs.VERSION }}.zip .
+          # Jellyfin's layout: the plugin DLL plus meta.json (Jellyfin provides every dependency)
+          mkdir -p dist/pkg
+          cp Jellyfin.Plugin.StaticAssets/bin/Release/net10.0/Jellyfin.Plugin.StaticAssets.dll Jellyfin.Plugin.StaticAssets/meta.json dist/pkg/
+          cd dist/pkg
+          zip -r ../jellyfin-plugin-staticassets_${{ steps.get_version.outputs.VERSION }}.zip .
         
       - name: Create tag if running manually
         if: github.event_name == 'workflow_dispatch'

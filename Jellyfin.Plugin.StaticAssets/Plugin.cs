@@ -78,7 +78,7 @@ namespace Jellyfin.Plugin.StaticAssets
         public string AssetsDirectory { get; private set; }
 
         // Version with debugging info
-        public const string VersionDebug = "0.0.1.0";
+        public const string VersionDebug = "0.0.2.0";
 
         // Logger instance
         private readonly ILogger _logger;
