@@ -65,7 +65,7 @@
                     <div class="sectionTitleContainer flex align-items-center">
                         <h2 class="sectionTitle">Static Assets Manager</h2>
                         <a is="emby-linkbutton" class="raised button-alt headerHelpButton" target="_blank"
-                           href="https://github.com/yourusername/jellyfin-static-assets">Help</a>
+                           href="https://github.com/cleverdevil/jelly-static-assets">Help</a>
                     </div>
                 </div>
 
@@ -221,6 +221,16 @@
                 }
             }
 
+            // Absolute URLs through ApiClient, so a base URL (e.g. /jellyfin) and a
+            // server address other than the page's origin both work.
+            function assetsUrl(path) {
+                return ApiClient.getUrl(path);
+            }
+
+            function assetUrl(filename) {
+                return assetsUrl('StaticAssets/asset/' + encodeURIComponent(filename));
+            }
+
             // Function to load assets list
             function loadAssets() {
                 console.log('Loading assets list...');
@@ -228,7 +238,7 @@
                 assetsList.innerHTML = 'Loading assets...';
 
                 // Use ApiClient to fetch assets list
-                ApiClient.getJSON('/StaticAssets/list')
+                ApiClient.getJSON(assetsUrl('StaticAssets/list'))
                     .then(function(assets) {
                         console.log('Assets loaded successfully:', assets);
 
@@ -308,7 +318,7 @@
                             // URL cell
                             var urlCell = document.createElement('td');
                             urlCell.className = 'assetUrl';
-                            urlCell.textContent = asset.url;
+                            urlCell.textContent = assetUrl(asset.filename);
                             row.appendChild(urlCell);
 
                             // Actions cell
@@ -332,12 +342,12 @@
                             copyLinkButton.setAttribute('is', 'emby-button');
                             copyLinkButton.type = 'button';
                             copyLinkButton.className = 'raised btnCopyAssetLink';
-                            copyLinkButton.dataset.url = asset.url;
+                            copyLinkButton.dataset.url = assetUrl(asset.filename);
                             copyLinkButton.innerHTML = '<span>Copy Link</span>';
                             copyLinkButton.style.marginRight = '5px';
 
                             copyLinkButton.addEventListener('click', function() {
-                              navigator.clipboard.writeText(window.location.protocol + '/' + window.location.host + asset.url);
+                              navigator.clipboard.writeText(assetUrl(asset.filename));
                             });
 
                             actionsCell.appendChild(copyLinkButton);
@@ -367,62 +377,19 @@
                 Dashboard.showLoadingMsg();
                 console.log('Attempting to delete asset:', filename);
 
-                // Test if the asset file exists via GET request
-                fetch('/StaticAssets/asset/' + encodeURIComponent(filename), {
-                    method: 'GET'
+                ApiClient.ajax({
+                    type: 'DELETE',
+                    url: assetUrl(filename)
                 })
-                .then(function(response) {
-                    if (!response.ok) {
-                        console.warn('Asset file might not exist:', response.status);
-                    }
-
-                    // Proceed with delete regardless of GET result
-                    return ApiClient.ajax({
-                        type: 'DELETE',
-                        url: '/StaticAssets/asset/' + encodeURIComponent(filename)
-                    });
-                })
-                .then(function(result) {
+                .then(function() {
                     Dashboard.hideLoadingMsg();
-                    console.log('Delete successful:', result);
                     showMessage('Asset "' + filename + '" deleted successfully', false);
                     loadAssets(); // Reload the assets list
                 })
                 .catch(function(error) {
                     Dashboard.hideLoadingMsg();
                     console.error('Error deleting asset:', error);
-
-                    // Try fallback delete method if direct method fails
-                    console.log('Trying fallback delete method...');
-                    ApiClient.getRequestHeaders().then(function(headers) {
-                        var xhr = new XMLHttpRequest();
-                        xhr.open('DELETE', '/StaticAssets/asset/' + encodeURIComponent(filename), true);
-
-                        // Add all headers from ApiClient
-                        for (var key in headers) {
-                            if (headers.hasOwnProperty(key)) {
-                                xhr.setRequestHeader(key, headers[key]);
-                            }
-                        }
-
-                        xhr.onload = function() {
-                            if (xhr.status >= 200 && xhr.status < 300) {
-                                console.log('Fallback delete successful');
-                                showMessage('Asset "' + filename + '" deleted successfully', false);
-                                loadAssets(); // Reload the assets list
-                            } else {
-                                console.error('Fallback delete failed:', xhr.status, xhr.statusText);
-                                showMessage('Error deleting asset: ' + xhr.statusText, true);
-                            }
-                        };
-
-                        xhr.onerror = function() {
-                            console.error('Fallback delete network error');
-                            showMessage('Network error deleting asset', true);
-                        };
-
-                        xhr.send();
-                    });
+                    showMessage('Error deleting asset: ' + (error.statusText || error.message || error.status), true);
                 });
             }
 
@@ -490,16 +457,12 @@
                 var formData = new FormData();
                 formData.append('file', file);
 
-                // Get API token
-                var currentApiClient = ApiClient;
-                var apiKey = currentApiClient.accessToken();
-
-                // Make upload request
-                fetch('/StaticAssets/upload', {
+                // Jellyfin 12 only accepts the Authorization header (legacy X-Emby-Token is off)
+                fetch(assetsUrl('StaticAssets/upload'), {
                     method: 'POST',
                     body: formData,
                     headers: {
-                        'X-Emby-Token': apiKey
+                        'Authorization': 'MediaBrowser Token="' + ApiClient.accessToken() + '"'
                     }
                 })
                 .then(function(response) {
