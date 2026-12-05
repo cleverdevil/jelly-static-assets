@@ -10,6 +10,6 @@
   "repository": "https://github.com/cleverdevil/jelly-static-assets",
   "category": "General",
   "titleColor": "#5271ff",
-  "imageUrl": "https://raw.githubusercontent.com/cleverdevil/jelly-static-assets/refs/heads/main/logo.png",
+  "imageUrl": "https://raw.githubusercontent.com/cleverdevil/jelly-static-assets/main/logo.jpg",
   "changelog": "Plugin page works behind a base URL (e.g. /jellyfin) and uploads work on Jellyfin 12 (it no longer accepts the legacy X-Emby-Token header); Copy Link gives a full URL."
 }
