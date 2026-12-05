@@ -6,6 +6,7 @@
     "description": "A plugin that allows users to upload and manage static assets (images, videos, CSS files, etc.) and serve them from the Jellyfin server.",
     "owner": "Jonathan LaCour",
     "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/cleverdevil/jelly-static-assets/main/logo.jpg",
     "versions": [
       {
         "version": "0.0.2.0",

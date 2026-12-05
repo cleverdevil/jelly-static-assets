@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION="0.0.2.0"
+VERSION="0.0.2.1"
 PLUGIN_NAME="StaticAssets"
 PROJECT_DIR="Jellyfin.Plugin.StaticAssets"
 CSPROJ_FILE="${PROJECT_DIR}/Jellyfin.Plugin.StaticAssets.csproj"
